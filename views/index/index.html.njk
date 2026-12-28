@@ -1,5 +1,6 @@
 {% extends "layouts/main.html.njk" %}
 {% import "includes/bsky.njk" as bsky %}
+{% import "includes/audit-entries/layout.njk" as audit_layout %}
 {% block content %}
     {% if loggedInDid %}
         <p>You are logged in as: @{{ bsky.link(loggedInDid, loggedInHandle) }} (<code>{{ loggedInDid }}</code>)</p>
@@ -16,6 +17,11 @@
             </form>
         {% endif %}
         </p>
+        {% if recentActions.length > 0 %}
+            <hr>
+            <h3>Recent actions</h3>
+            {{ audit_layout.acl_table(recentActions) }}
+        {% endif %}
     {% else %}
         <p>
             Welcome to ShareSky. Please log in to continue.

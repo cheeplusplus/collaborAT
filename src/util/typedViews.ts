@@ -12,11 +12,15 @@ type SafeAclWithHandles = SafeAcl & {
   targetHandle: string;
 };
 
+export type FixedAuditLogEntry = Omit<ProxyAuditLog, "createdAt"> & {
+  createdAt: string;
+};
+
 /** View names with their available typed local variables */
 interface ViewLocals {
   "acl/audit": {
     acl: SafeAcl;
-    auditLogs: (Omit<ProxyAuditLog, "createdAt"> & { createdAt: string })[];
+    auditLogs: FixedAuditLogEntry[];
   };
   "acl/index": {
     grantedByMe: SafeAclWithHandles[];
@@ -42,7 +46,11 @@ interface ViewLocals {
   "admin/audit-logs": { auditLogs: unknown[] };
   "admin/users": { users: User[] };
   "auth/login": {};
-  "index/index": { loggedInDid?: string; atReadOnly?: boolean };
+  "index/index": {
+    loggedInDid?: string;
+    atReadOnly?: boolean;
+    recentActions: FixedAuditLogEntry[];
+  };
 }
 
 export type TypedRenderFn = <

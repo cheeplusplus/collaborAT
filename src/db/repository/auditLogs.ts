@@ -4,17 +4,25 @@ import { RecordDetails } from "../../util/atprotoTools";
 import { ProxyAuditLog, RepoAuditLog } from "../model";
 
 export async function getAuditLogs(
-  aclId: number,
+  target: { aclId: number } | { targetDid: string },
   limit: number = 100,
   attachRecords?: boolean,
 ) {
-  const rows = await db
-    .selectFrom("proxyAuditLogs")
-    .where("aclId", "=", aclId)
-    .orderBy("createdAt", "desc")
-    .limit(limit)
-    .selectAll()
-    .execute();
+  let query = db.selectFrom("proxyAuditLogs");
+
+  if ("aclId" in target) {
+    query = query.where("aclId", "=", target.aclId);
+  } else {
+    const allUserAclIds = db
+      .selectFrom("accessControls")
+      .select("id")
+      .where("targetDid", "=", target.targetDid);
+    query = query.where("aclId", "in", allUserAclIds);
+  }
+
+  query = query.orderBy("createdAt", "desc").limit(limit);
+
+  const rows = await query.selectAll().execute();
 
   let output: (ProxyAuditLog & { records?: RepoAuditLog[] })[] = rows;
 

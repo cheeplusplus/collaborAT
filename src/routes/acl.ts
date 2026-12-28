@@ -226,7 +226,7 @@ app.get("/:aclId/audit", requireUser(), async (req, res) => {
     return;
   }
 
-  const auditLogs = await getAuditLogs(acl.id, 50, true);
+  const auditLogs = await getAuditLogs({ aclId: acl.id }, 50, true);
   const auditLogsFixedDates = auditLogs.map((m) => ({
     ...m,
     createdAt: sqliteDateToUTC(m.createdAt),

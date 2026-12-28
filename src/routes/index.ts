@@ -10,8 +10,10 @@ import { getConfig } from "../config";
 import compression from "compression";
 import { optionalUser } from "../middleware/auth";
 import { userHasWriteAtScopes } from "../db/repository/user";
-import { typedRender } from "../util/typedViews";
+import { FixedAuditLogEntry, typedRender } from "../util/typedViews";
 import { parseAtUri } from "../util/atprotoTools";
+import { getAuditLogs } from "../db/repository/auditLogs";
+import { sqliteDateToUTC } from "../util/dates";
 
 const app = express();
 app.use(compression());
@@ -61,9 +63,24 @@ app.use("/admin", adminRouter);
 app.use("/acl", aclRouter);
 
 app.get("/", optionalUser, async (req, res) => {
+  let recentActionsFixedDates: FixedAuditLogEntry[] = [];
+  if (req.user?.userDid) {
+    // Fetch and display recent actions so you don't have to dig in to ACLs
+    const recentActions = await getAuditLogs(
+      { targetDid: req.user.userDid },
+      10,
+      true,
+    );
+    recentActionsFixedDates = recentActions.map((m) => ({
+      ...m,
+      createdAt: sqliteDateToUTC(m.createdAt),
+    }));
+  }
+
   res.typedRender("index/index", {
     loggedInDid: req.session.loggedInDid,
     loggedInHandle: req.user?.userRecord?.handle,
+    recentActions: recentActionsFixedDates,
     atReadOnly: !userHasWriteAtScopes(req.user?.userRecord),
   });
 });

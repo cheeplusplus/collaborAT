@@ -11,6 +11,22 @@
                        spellcheck="false" autocomplete="username" autocapitalize="off">
             </div>
         </div>
-        <button type="submit" class="btn btn-primary">Log in</button>
+        <button id="loginButton" type="submit" class="btn btn-primary">Log in</button>
     </form>
+{% endblock %}
+{% block scripts %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            /** @type {HTMLInputElement} */
+            const loginDid = document.getElementById("loginDid");
+            const storedValue = window.localStorage.getItem("loginDid");
+            if (storedValue) {
+                loginDid.defaultValue = storedValue;
+            }
+
+            document.getElementById("loginButton").addEventListener("click", function () {
+                window.localStorage.setItem("loginDid", loginDid.value);
+            });
+        });
+    </script>
 {% endblock %}

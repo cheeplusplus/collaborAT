@@ -57,6 +57,15 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use((req, res, next) => {
+  // Redirect localhost dev to 127.0.0.1 cause it breaks bsky login
+  if (req.host == "localhost:3000") {
+    res.redirect("http://127.0.0.1:3000");
+  } else {
+    next();
+  }
+});
+
 app.use(authRouter);
 app.use("/xrpc", xrpcRouter);
 app.use("/admin", adminRouter);
